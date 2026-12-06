@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
 .btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font:600 14px/1 Inter;color:#04111c;background:linear-gradient(180deg,#7fd3ff,#3ab8ff);padding:14px 20px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(58,184,255,.7);text-decoration:none;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(58,184,255,.9)}
 .btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.navr{display:flex;align-items:center;gap:12px}.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(12,15,21,.5);backdrop-filter:blur(8px)}.lang button{all:unset;cursor:pointer;font:600 11.5px/1 Inter;letter-spacing:.08em;padding:8px 10px;border-radius:999px;color:var(--mut)}.lang button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 .progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:7;background:linear-gradient(90deg,#3ab8ff,#9be3ff)}
 
 /* dots */
@@ -125,6 +126,8 @@ footer{position:relative;z-index:2;background:#0a0c10;border-top:1px solid var(-
   .nav{padding:16px 18px}
   .brand b{font-size:14px}
   .nav .btn{padding:11px 14px;font-size:13px}
+  .nav .brand small{display:none}
+  .navr{gap:8px}.lang button{padding:7px 8px;font-size:11px}
   .dots{display:none}
   .sticky,.sticky.right{align-items:flex-end;justify-content:center;padding:0 14px 18px}
   .sticky.hero{align-items:flex-end;padding-bottom:16vh}
@@ -165,7 +168,7 @@ footer{position:relative;z-index:2;background:#0a0c10;border-top:1px solid var(-
 
 <header class="nav">
   <a class="brand" href="#top"><b>MERIDIA</b><small>Noleggio a lungo termine</small></a>
-  <a class="btn" href="#contatti" data-go="contatti">Richiedi preventivo</a>
+  <div class="navr"><div class="lang"><button type="button" data-l="en" onclick="setLang('en')">EN</button><button type="button" data-l="it" onclick="setLang('it')">IT</button></div><a class="btn" href="#contatti" data-go="contatti">Richiedi preventivo</a></div>
 </header>
 
 <nav class="dots" id="dots"></nav>
@@ -317,6 +320,60 @@ footer{position:relative;z-index:2;background:#0a0c10;border-top:1px solid var(-
   Modello 3D “Car Concept” di Eric Chadwick (Darmstadt Graphics Group) per Khronos Group, licenza CC BY 4.0. Grafica realizzata con three.js.
 </footer>
 
+<script>
+(function(){
+var D={
+'Noleggio a lungo termine':'Long-term car leasing','Preparazione del veicolo':'Preparing your vehicle','Accensione motore':'Starting the engine','Errore nel caricamento del modello 3D':'The 3D model could not be loaded',
+'Il tuo browser non supporta la grafica 3D':'Your browser does not support 3D graphics','Prova ad aprire la pagina con Chrome, Safari o Edge aggiornati.':'Please try an up-to-date version of Chrome, Safari or Edge.',
+'Richiedi preventivo':'Get a quote','Inizio':'Home','Guidi tu.':'You drive.','Al resto':'We handle','pensiamo noi.':'the rest.','15.000 km':'15,000 km',
+'Un solo canone al mese, e dentro c’è tutto: manutenzione, gomme, assicurazione, bollo e assistenza. Tu devi solo metterti al volante.':'One fixed monthly payment that covers it all: servicing, tyres, insurance, rego and roadside assistance. All you have to do is get behind the wheel.',
+'Richiedi un preventivo':'Get a quote','Scopri cosa è incluso':'See what’s included','Scorri':'Scroll','Scegli':'Colour','La tua auto':'Your car',
+'Scegli il colore. Poi, se vuoi, cambia idea.':'Pick a colour. Then change your mind, if you like.',
+'Ogni auto della flotta nella versione che preferisci. Tocca un colore e guarda la carrozzeria cambiare in tempo reale.':'Every car in our fleet, in the spec you prefer. Tap a colour and watch the paintwork change in real time.',
+'Rosso':'Carmine','Carminio':'Red','Bianco':'Pearl','Perla':'White','Grafite':'Graphite','Blu':'Midnight','Notte':'Blue',
+'Manutenzione':'Servicing','Manutenzione inclusa':'Servicing included','Il cofano lo apriamo noi.':'We’ll pop the bonnet.',
+'Tagliandi, guasti e controlli sono compresi nel canone. Nessuna fattura dell’officina, nessuna sorpresa.':'Scheduled services, repairs and inspections are all in your monthly payment. No workshop bills, no surprises.',
+'Tagliandi programmati e revisioni':'Scheduled services and inspections','Manutenzione ordinaria e straordinaria':'Routine and unscheduled maintenance','Freni, filtri, liquidi e batteria':'Brakes, filters, fluids and battery',
+'Gomme':'Tyres','Pneumatici inclusi':'Tyres included','Anche una gomma è un problema nostro.':'Even a flat tyre is our problem.',
+'Estive, invernali, forature e usura: le gomme fanno parte del contratto. Quando serve, la cambiamo e tu riparti.':'Wear, punctures and replacements: tyres are part of the contract. When one needs changing, we change it and you’re back on the road.',
+'Gomme estive e invernali':'New tyres when they wear out','Cambio stagionale e deposito':'Rotation and wheel alignment','Assistenza in caso di foratura':'Puncture assistance',
+'Protezione':'Cover','Assicurazione':'Insurance','Protetta in ogni dettaglio.':'Covered down to the last detail.',
+'Una scansione completa: dalla responsabilità civile alla kasko, dai cristalli alla grandine. Le coperture sono già nel canone.':'Full protection, from third-party liability to comprehensive cover, from windscreens to hail. It’s all built into your payment.',
+'Coperture e franchigie secondo le condizioni del contratto scelto.':'Cover and excess depend on the terms of your chosen contract.',
+'Servizi':'Services','Sempre in movimento':'Always on the move','Non resti mai a piedi.':'You’ll never be left stranded.',
+'Soccorso stradale 24 ore su 24':'24/7 roadside assistance','Auto sostitutiva in caso di fermo':'Replacement car while yours is off the road','Bollo e tassa di proprietà pagati da noi':'Registration and CTP paid by us','Gestione completa dei sinistri':'Claims handled end to end',
+'Come funziona':'How it works','Scegli l’auto':'Choose your car','Modello, durata e chilometri all’anno.':'Model, term and kilometres per year.',
+'Ricevi il preventivo':'Get your quote','Su misura, con un canone fisso e chiaro.':'Tailored to you, with one clear fixed payment.','Firmi':'Sign','Ti seguiamo noi passo per passo.':'We guide you every step of the way.',
+'Ritiri e guidi':'Pick up and drive','Al resto, da oggi, pensiamo noi.':'From today, we handle the rest.',
+'Contatti':'Contact','Contattaci':'Contact us','Pronto a partire?':'Ready to go?',
+'Dicci che auto cerchi, per quanto tempo e quanti chilometri fai all’anno. Ti prepariamo un preventivo personalizzato e senza impegno.':'Tell us what car you’re after, for how long and how many kilometres you drive a year. We’ll prepare a personalised, no-obligation quote.',
+'Telefono':'Phone','Sede':'Office','011 000 4821':'(02) 5550 4821','info@meridiadrive.it':'hello@meridiadrive.com.au','Corso Francia, Torino':'Pyrmont, Sydney NSW',
+'Nome e cognome':'Full name','Mario Rossi':'Jack Wilson','mario@email.it':'jack@email.com','333 123 4567':'0400 000 000',
+'Tipo di auto':'Vehicle type','Berlina':'Sedan','Ibrida o elettrica':'Hybrid or electric','Veicolo commerciale':'Ute or van','Durata':'Term',
+'24 mesi':'24 months','36 mesi':'36 months','48 mesi':'48 months','60 mesi':'60 months','Chilometri all’anno:':'Kilometres per year:',
+'Richiedi il preventivo gratuito':'Get my free quote','Nessun impegno. I tuoi dati restano riservati.':'No obligation. Your details stay private.',
+'Richiesta pronta':'Request received','Un consulente ti ricontatterà entro un giorno lavorativo con il preventivo.':'A consultant will get back to you with your quote within one business day.','Modifica la richiesta':'Edit request',
+'© 2026 Meridia Drive · Torino. Nomi, contatti e contenuti di questo sito sono illustrativi.':'© 2026 Meridia Drive · Sydney. Names, contact details and content on this site are illustrative.',
+'Modello 3D “Car Concept” di Eric Chadwick (Darmstadt Graphics Group) per Khronos Group, licenza CC BY 4.0. Grafica realizzata con three.js.':'3D model “Car Concept” by Eric Chadwick (Darmstadt Graphics Group) for Khronos Group, licensed CC BY 4.0. Graphics built with three.js.',
+'Tagliandi e revisioni':'Services & inspections','sempre inclusi':'always included','Freni e dischi':'Brakes & rotors','controllati e sostituiti':'checked and replaced',
+'Estive e invernali':'New tyres','incluse nel canone':'included in your payment','Cambio stagionale':'Rotation','con deposito gomme':'and alignment','Foratura?':'Puncture?','assistenza h24':'24/7 assistance','Usura':'Wear','sostituzione inclusa':'replacement included',
+'RCA':'Third party','responsabilità civile':'liability cover','Kasko':'Comprehensive','danni al veicolo':'damage to your car','Cristalli':'Glass','parabrezza e vetri':'windscreen and windows','Grandine':'Hail','ed eventi atmosferici':'and storm damage','Furto e incendio':'Theft and fire','coperti':'covered'
+};
+var L=localStorage.getItem('mdLang')||((location.search.match(/lang=(it|en)/)||[])[1])||'en';
+var q=(location.search.match(/lang=(it|en)/)||[])[1]; if(q)L=q;
+window.LANG=L; window.tr=function(s){return L==='en'&&D[s]?D[s]:s;};
+var orig=new WeakMap(), attrO=new WeakMap();
+function doText(n){ if(!orig.has(n))orig.set(n,n.nodeValue); var o=orig.get(n),t=o.trim(); if(!t)return; var v=L==='en'&&D[t]?o.replace(t,D[t]):o; if(n.nodeValue!==v)n.nodeValue=v; }
+function doEl(el){ if(el.placeholder!==undefined&&el.getAttribute&&el.getAttribute('placeholder')!==null){ if(!attrO.has(el))attrO.set(el,el.getAttribute('placeholder')); var p=attrO.get(el); el.setAttribute('placeholder',L==='en'&&D[p]?D[p]:p); } }
+function walk(root){ if(root.nodeType===3){doText(root);return;} if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE')return; doEl(root); var w=document.createTreeWalker(root,5,null),n; while(n=w.nextNode()){ if(n.nodeType===3){ var p=n.parentNode; if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue; doText(n);} else doEl(n);} }
+function apply(){ document.documentElement.lang=L; document.title=L==='en'?'MERIDIA Drive · Long-term car leasing':'MERIDIA Drive · Noleggio a lungo termine'; walk(document.body);
+  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L);});
+  var km=document.getElementById('km'); if(km)km.dispatchEvent(new Event('input')); }
+window.setLang=function(l){L=window.LANG=l;localStorage.setItem('mdLang',l);apply();};
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(walk);});}).observe(document.body,{childList:true,subtree:true});
+apply();
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -691,12 +748,12 @@ function rigFor(name, p) {
 
 /* ---------- form ---------- */
 const km = $('#km'), kmv = $('#kmv');
-km.addEventListener('input', () => kmv.textContent = Number(km.value).toLocaleString('it-IT') + ' km');
+km.addEventListener('input', () => kmv.textContent = Number(km.value).toLocaleString(window.LANG === 'en' ? 'en-AU' : 'it-IT') + ' km');
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target; const nome = f.nome.value.trim(); const email = f.email.value.trim();
   if (!nome || !/^\S+@\S+\.\S+$/.test(email)) { (nome ? f.email : f.nome).focus(); (nome ? f.email : f.nome).style.borderColor = '#ff6b6b'; return; }
-  $('#okp').innerHTML = `Grazie ${nome.split(' ')[0]}! Hai chiesto: <b style="color:#eef1f6">${f.tipo.value}, ${f.durata.value}, ${kmv.textContent} all’anno</b>.<br><br>Un consulente ti ricontatterà entro un giorno lavorativo con il preventivo.`;
+  $('#okp').innerHTML = window.LANG === 'en' ? `Thanks ${nome.split(' ')[0]}! You asked for: <b style="color:#eef1f6">${f.tipo.value}, ${f.durata.value}, ${kmv.textContent} per year</b>.<br><br>A consultant will get back to you with your quote within one business day.` : `Grazie ${nome.split(' ')[0]}! Hai chiesto: <b style="color:#eef1f6">${f.tipo.value}, ${f.durata.value}, ${kmv.textContent} all’anno</b>.<br><br>Un consulente ti ricontatterà entro un giorno lavorativo con il preventivo.`;
   $('#fields').style.display = 'none'; $('#ok').classList.add('show');
 });
 $('#again').onclick = () => { $('#fields').style.display = 'grid'; $('#ok').classList.remove('show'); };
