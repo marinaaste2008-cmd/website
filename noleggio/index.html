@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noleggio a lungo termine — esperienza 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--ink:#eef1f6;--mut:#9aa3b2;--acc:#3ab8ff;--line:rgba(255,255,255,.09);--card:rgba(12,15,21,.58)}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:1;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1.2s steps(6) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:22px 4vw;pointer-events:none}
+.nav>*{pointer-events:auto}
+.brand{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--ink)}
+.brand b{font:800 17px/1 Sora,sans-serif;letter-spacing:.18em}
+.brand small{font:500 10.5px/1 Inter;letter-spacing:.26em;text-transform:uppercase;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font:600 14px/1 Inter;color:#04111c;background:linear-gradient(180deg,#7fd3ff,#3ab8ff);padding:14px 20px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(58,184,255,.7);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(58,184,255,.9)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:7;background:linear-gradient(90deg,#3ab8ff,#9be3ff)}
+
+/* dots */
+.dots{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:14px}
+.dots button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:12px;font:500 11px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:transparent;transition:color .3s}
+.dots button i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+.dots button:hover{color:var(--mut)}
+.dots button.on{color:var(--ink)}
+.dots button.on i{background:var(--acc);box-shadow:0 0 12px var(--acc);transform:scale(1.35)}
+
+/* sections */
+main{position:relative;z-index:2}
+.sec{position:relative}
+.sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding:0 7vw;pointer-events:none}
+.sticky.right{justify-content:flex-end;padding-right:9vw}
+.sticky.bottom{align-items:flex-end;padding-bottom:12vh}
+.card{pointer-events:auto;width:min(440px,100%);background:var(--card);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--line);border-radius:22px;padding:30px 32px;opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.sec.on .card,.sec.on .hero-t{opacity:1;transform:none}
+.kicker{font:600 11.5px/1 Inter;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:22px;height:1px;background:var(--acc)}
+h1,h2,h3{font-family:Sora,sans-serif;margin:0}
+h1{font-weight:800;font-size:clamp(46px,7.4vw,112px);line-height:.95;letter-spacing:-.04em;margin:18px 0 20px}
+.metal{background:linear-gradient(180deg,#ffffff 0%,#dfe6ef 40%,#8d97a6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-weight:700;font-size:clamp(30px,3.4vw,46px);line-height:1.04;letter-spacing:-.03em;margin:14px 0 14px}
+p{color:var(--mut);line-height:1.65;font-size:16px;margin:0}
+.hero-t{max-width:760px;opacity:0;transform:translateY(30px);transition:opacity 1.2s .2s,transform 1.2s .2s;pointer-events:auto}
+.hero-t p{font-size:18px;max-width:520px}
+.hero-cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.scrollhint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 10.5px/1 Inter;letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.scrollhint i{width:22px;height:34px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:wh 1.8s infinite}
+@keyframes wh{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+
+ul.list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+ul.list li{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:15px;line-height:1.45}
+ul.list li::before{content:"";flex:0 0 18px;height:18px;margin-top:1px;border-radius:50%;background:radial-gradient(circle,#3ab8ff 0 3px,rgba(58,184,255,.18) 4px)}
+.note{font-size:12.5px;color:#6f7889;margin-top:16px}
+
+.swatches{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 12px/1.2 Inter;color:var(--mut);width:76px;text-align:center}
+.sw i{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.45),inset 0 4px 8px rgba(255,255,255,.35),0 0 0 2px rgba(255,255,255,.08);transition:box-shadow .3s,transform .3s}
+.sw.on{color:var(--ink)}
+.sw.on i{box-shadow:inset 0 -6px 12px rgba(0,0,0,.45),inset 0 4px 8px rgba(255,255,255,.35),0 0 0 2px var(--bg),0 0 0 4px var(--acc);transform:scale(1.06)}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:min(1080px,100%);pointer-events:auto}
+.step{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:24px;opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
+.sec.on .step{opacity:1;transform:none}
+.sec.on .step:nth-child(2){transition-delay:.1s}.sec.on .step:nth-child(3){transition-delay:.2s}.sec.on .step:nth-child(4){transition-delay:.3s}
+.step b{font:300 40px/1 Sora;color:var(--acc)}
+.step h3{font-size:19px;margin:14px 0 8px}
+.step p{font-size:14px}
+.steps-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:26px}
+.steps-wrap h2{text-align:center}
+
+/* form */
+.contact{background:linear-gradient(180deg,rgba(10,12,16,0) 0%,rgba(10,12,16,.92) 22%,#0a0c10 100%);padding:22vh 7vw 8vh}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6vw;max-width:1160px;margin:0 auto;align-items:start}
+form.card{opacity:1;transform:none;width:100%;display:grid;gap:14px}
+label{font:600 12px/1 Inter;letter-spacing:.06em;color:var(--mut);display:grid;gap:8px}
+input,select,textarea{font:500 15px Inter;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border .2s,background .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:rgba(58,184,255,.7);background:rgba(58,184,255,.06)}
+select option{background:#11151c}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=range]{padding:0;height:4px;accent-color:#3ab8ff;background:transparent;border:0}
+.kmval{color:var(--ink)}
+.ok{display:none;text-align:center;padding:30px 8px}
+.ok.show{display:block}
+.ok .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:rgba(58,184,255,.12);color:var(--acc);font-size:30px}
+.contact .info p+p{margin-top:12px}
+.contact .info .line{display:flex;gap:12px;align-items:center;margin-top:16px;color:var(--ink);font-size:15px}
+.contact .info .line span{color:var(--mut);min-width:84px;font-size:13px}
+footer{position:relative;z-index:2;background:#0a0c10;border-top:1px solid var(--line);padding:28px 7vw 40px;color:#6f7889;font-size:12.5px;line-height:1.7}
+
+/* labels in 3D */
+.lbl{position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .45s;will-change:transform}
+.lbl.vis{opacity:1}
+.lbl .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#3ab8ff;box-shadow:0 0 0 4px rgba(58,184,255,.18),0 0 16px #3ab8ff}
+.lbl .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(58,184,255,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.lbl .tag{position:absolute;left:14px;top:-44px;white-space:nowrap;font:600 13px/1.2 Inter;color:#fff;background:rgba(8,12,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(58,184,255,.35);padding:9px 12px;border-radius:10px}
+.lbl .tag small{display:block;font-weight:500;color:var(--mut);font-size:11.5px;margin-top:3px}
+.lbl .stem{position:absolute;left:0;top:-30px;width:14px;height:30px;border-left:1px solid rgba(58,184,255,.6);border-top:1px solid rgba(58,184,255,.6);transform-origin:0 100%}
+.lbl.flip .tag{left:auto;right:14px}.lbl.flip .stem{left:-14px;border-left:0;border-right:1px solid rgba(58,184,255,.6)}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:20;background:#07090c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity 1s,visibility 1s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .bar{width:min(320px,70vw);height:2px;background:rgba(255,255,255,.08);overflow:hidden;border-radius:2px}
+#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ab8ff,#bff0ff);transition:width .25s}
+#loader .pct{font:300 54px/1 Sora;letter-spacing:-.03em}
+#loader small{font:500 11px/1 Inter;letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+#err{display:none;position:fixed;inset:0;z-index:21;background:#07090c;align-items:center;justify-content:center;text-align:center;padding:30px}
+
+@media (max-width:1180px){.dots button{color:transparent!important}}
+@media (max-width:820px){
+  .nav{padding:16px 18px}
+  .brand b{font-size:14px}
+  .nav .btn{padding:11px 14px;font-size:13px}
+  .dots{display:none}
+  .sticky,.sticky.right{align-items:flex-end;justify-content:center;padding:0 14px 18px}
+  .sticky.hero{align-items:flex-end;padding-bottom:16vh}
+  .card{padding:20px 20px;border-radius:18px}
+  h2{font-size:27px;margin:10px 0}
+  p{font-size:14.5px}
+  ul.list{gap:8px;margin-top:12px} ul.list li{font-size:14px}
+  .hero-t p{font-size:15.5px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .step{padding:16px}.step b{font-size:28px}.step h3{font-size:16px;margin:8px 0 4px}.step p{font-size:12.5px}
+  .cgrid{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .lbl .tag{font-size:11.5px;padding:7px 9px}
+  .scrollhint{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+
+<div id="loader">
+  <div class="brand" style="align-items:center"><b>NOME AZIENDA</b><small>Noleggio a lungo termine</small></div>
+  <div class="pct" id="pct">0%</div>
+  <div class="bar"><i id="bar"></i></div>
+  <small id="ltxt">Preparazione del veicolo</small>
+</div>
+<div id="err"><div><h2>Il tuo browser non supporta la grafica 3D</h2><p>Prova ad aprire la pagina con Chrome, Safari o Edge aggiornati.</p></div></div>
+
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="progress" id="prog"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><b>NOME AZIENDA</b><small>Noleggio a lungo termine</small></a>
+  <a class="btn" href="#contatti" data-go="contatti">Richiedi preventivo</a>
+</header>
+
+<nav class="dots" id="dots"></nav>
+<div id="labels"></div>
+
+<main>
+  <section class="sec" data-scene="hero" data-label="Inizio" id="top" style="height:170vh">
+    <div class="sticky hero bottom">
+      <div class="hero-t">
+        <div class="kicker">Noleggio a lungo termine</div>
+        <h1 class="metal">Guidi tu.<br>Al resto<br>pensiamo noi.</h1>
+        <p>Un solo canone al mese, e dentro c’è tutto: manutenzione, gomme, assicurazione, bollo e assistenza. Tu devi solo metterti al volante.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#contatti" data-go="contatti">Richiedi un preventivo</a>
+          <a class="btn ghost" href="#colore" data-go="colore">Scopri cosa è incluso</a>
+        </div>
+      </div>
+      <div class="scrollhint"><i></i>Scorri</div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="colore" data-label="Scegli" id="colore" style="height:190vh">
+    <div class="sticky right">
+      <div class="card">
+        <div class="kicker">La tua auto</div>
+        <h2>Scegli il colore. Poi, se vuoi, cambia idea.</h2>
+        <p>Ogni auto della flotta nella versione che preferisci. Tocca un colore e guarda la carrozzeria cambiare in tempo reale.</p>
+        <div class="swatches" id="sw">
+          <button class="sw on" data-v="Carmine"><i style="background:radial-gradient(circle at 35% 30%,#ff5a5a,#9a0010 60%,#3a0006)"></i>Rosso<br>Carminio</button>
+          <button class="sw" data-v="Pearl"><i style="background:radial-gradient(circle at 35% 30%,#ffffff,#d9dde3 55%,#9aa2ad)"></i>Bianco<br>Perla</button>
+          <button class="sw" data-v="Graphite"><i style="background:radial-gradient(circle at 35% 30%,#8a9099,#3a3f46 55%,#121418)"></i>Grafite</button>
+          <button class="sw" data-v="Blue"><i style="background:radial-gradient(circle at 35% 30%,#5d8dff,#12317a 55%,#060f2a)"></i>Blu<br>Notte</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="cofano" data-label="Manutenzione" style="height:220vh">
+    <div class="sticky right">
+      <div class="card">
+        <div class="kicker">Manutenzione inclusa</div>
+        <h2>Il cofano lo apriamo noi.</h2>
+        <p>Tagliandi, guasti e controlli sono compresi nel canone. Nessuna fattura dell’officina, nessuna sorpresa.</p>
+        <ul class="list">
+          <li>Tagliandi programmati e revisioni</li>
+          <li>Manutenzione ordinaria e straordinaria</li>
+          <li>Freni, filtri, liquidi e batteria</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="gomme" data-label="Gomme" style="height:330vh">
+    <div class="sticky">
+      <div class="card">
+        <div class="kicker">Pneumatici inclusi</div>
+        <h2>Anche una gomma è un problema nostro.</h2>
+        <p>Estive, invernali, forature e usura: le gomme fanno parte del contratto. Quando serve, la cambiamo e tu riparti.</p>
+        <ul class="list">
+          <li>Gomme estive e invernali</li>
+          <li>Cambio stagionale e deposito</li>
+          <li>Assistenza in caso di foratura</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="protezione" data-label="Protezione" style="height:260vh">
+    <div class="sticky right">
+      <div class="card">
+        <div class="kicker">Assicurazione</div>
+        <h2>Protetta in ogni dettaglio.</h2>
+        <p>Una scansione completa: dalla responsabilità civile alla kasko, dai cristalli alla grandine. Le coperture sono già nel canone.</p>
+        <p class="note">Coperture e franchigie secondo le condizioni del contratto scelto.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="servizi" data-label="Servizi" style="height:220vh">
+    <div class="sticky">
+      <div class="card">
+        <div class="kicker">Sempre in movimento</div>
+        <h2>Non resti mai a piedi.</h2>
+        <ul class="list">
+          <li>Soccorso stradale 24 ore su 24</li>
+          <li>Auto sostitutiva in caso di fermo</li>
+          <li>Bollo e tassa di proprietà pagati da noi</li>
+          <li>Gestione completa dei sinistri</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="come" data-label="Come funziona" style="height:160vh">
+    <div class="sticky bottom">
+      <div class="steps-wrap">
+        <h2 class="card" style="background:none;border:0;backdrop-filter:none;padding:0;width:auto">Come funziona</h2>
+        <div class="steps">
+          <div class="step"><b>01</b><h3>Scegli l’auto</h3><p>Modello, durata e chilometri all’anno.</p></div>
+          <div class="step"><b>02</b><h3>Ricevi il preventivo</h3><p>Su misura, con un canone fisso e chiaro.</p></div>
+          <div class="step"><b>03</b><h3>Firmi</h3><p>Ti seguiamo noi passo per passo.</p></div>
+          <div class="step"><b>04</b><h3>Ritiri e guidi</h3><p>Al resto, da oggi, pensiamo noi.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact" data-scene="contatti" data-label="Contatti" id="contatti">
+    <div class="cgrid">
+      <div class="info">
+        <div class="kicker">Contattaci</div>
+        <h2 style="font-size:clamp(34px,4vw,56px)">Pronto a partire?</h2>
+        <p>Dicci che auto cerchi, per quanto tempo e quanti chilometri fai all’anno. Ti prepariamo un preventivo personalizzato e senza impegno.</p>
+        <div class="line"><span>Telefono</span>da inserire</div>
+        <div class="line"><span>Email</span>da inserire</div>
+        <div class="line"><span>Sede</span>da inserire</div>
+      </div>
+      <form class="card" id="form" novalidate>
+        <div id="fields" style="display:grid;gap:14px">
+          <label>Nome e cognome<input name="nome" required placeholder="Mario Rossi"></label>
+          <div class="row2">
+            <label>Email<input name="email" type="email" required placeholder="mario@email.it"></label>
+            <label>Telefono<input name="tel" type="tel" placeholder="333 123 4567"></label>
+          </div>
+          <div class="row2">
+            <label>Tipo di auto
+              <select name="tipo"><option>City car</option><option>SUV</option><option>Berlina</option><option>Ibrida o elettrica</option><option>Veicolo commerciale</option></select>
+            </label>
+            <label>Durata
+              <select name="durata"><option>24 mesi</option><option selected>36 mesi</option><option>48 mesi</option><option>60 mesi</option></select>
+            </label>
+          </div>
+          <label>Chilometri all’anno: <span class="kmval" id="kmv">15.000 km</span><input type="range" id="km" min="5000" max="60000" step="5000" value="15000"></label>
+          <button class="btn" type="submit" style="justify-content:center;padding:17px">Richiedi il preventivo gratuito</button>
+          <p class="note" style="margin:0;text-align:center">Nessun impegno. I tuoi dati restano riservati.</p>
+        </div>
+        <div class="ok" id="ok">
+          <div class="tick">✓</div>
+          <h3 style="font-size:24px;margin-bottom:10px">Richiesta pronta</h3>
+          <p id="okp">Questa è una versione dimostrativa: nel sito definitivo la richiesta arriverà direttamente all’azienda.</p>
+          <button class="btn ghost" type="button" id="again" style="margin-top:22px">Modifica la richiesta</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>
+  © 2026 Nome Azienda · P.IVA da inserire · Versione dimostrativa: testi, contatti e marchio sono da personalizzare.<br>
+  Modello 3D “Car Concept” di Eric Chadwick (Darmstadt Graphics Group) per Khronos Group, licenza CC BY 4.0. Grafica realizzata con three.js.
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = s => document.querySelector(s);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const range = (x, a, b) => clamp01((x - a) / (b - a));
+const smooth = x => x * x * (3 - 2 * x);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const isMobile = matchMedia('(max-width: 820px)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+/* ---------- renderer ---------- */
+const canvas = $('#gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) { $('#err').style.display = 'flex'; throw e; }
+let PR = Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75);
+renderer.setPixelRatio(PR);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+renderer.localClippingEnabled = true;
+
+const BG = 0x0a0c10;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.9;
+
+const camera = new THREE.PerspectiveCamera(isMobile ? 40 : 32, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(6, 2, 6);
+
+/* ---------- lights ---------- */
+const key = new THREE.DirectionalLight(0xffffff, 2.0);
+key.position.set(2.5, 9, 3.5);
+key.castShadow = true;
+key.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 22 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02;
+scene.add(key);
+const rim = new THREE.SpotLight(0x9fd8ff, 60, 30, 0.55, 0.9, 1.6);
+rim.position.set(-7, 5, -7); scene.add(rim);
+const fill = new THREE.SpotLight(0xffe2c4, 25, 30, 0.6, 1, 1.6);
+fill.position.set(7, 4, 6); scene.add(fill);
+
+/* ---------- floor ---------- */
+function radialTex(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+let reflector = null;
+if (!isMobile) {
+  reflector = new Reflector(new THREE.PlaneGeometry(60, 60), {
+    textureWidth: Math.round(innerWidth * 0.5), textureHeight: Math.round(innerHeight * 0.5), color: 0x7d838e, clipBias: 0.003
+  });
+  reflector.rotation.x = -Math.PI / 2; scene.add(reflector);
+}
+const floorMat = isMobile
+  ? new THREE.MeshStandardMaterial({ color: 0x14171d, roughness: 0.42, metalness: 0, transparent: true, alphaMap: radialTex([[0, '#fff'], [.55, '#fff'], [1, '#000']]) })
+  : new THREE.MeshBasicMaterial({ transparent: true, map: radialTex([[0, 'rgba(10,12,16,.80)'], [.25, 'rgba(10,12,16,.86)'], [.6, 'rgba(10,12,16,.97)'], [1, 'rgba(10,12,16,1)']]) });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; scene.add(floor);
+if (isMobile) { const under = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: BG })); under.rotation.x = -Math.PI / 2; under.position.y = -0.01; scene.add(under); }
+const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.55 }));
+shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = 0.004; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+const ao = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: radialTex([[0, 'rgba(0,0,0,.85)'], [.55, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]) }));
+ao.rotation.x = -Math.PI / 2; ao.position.y = 0.006; scene.add(ao);
+
+/* light strip on floor (studio feel) */
+const strip = new THREE.Mesh(new THREE.RingGeometry(3.7, 3.73, 128), new THREE.MeshBasicMaterial({ color: 0x3ab8ff, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+strip.rotation.x = -Math.PI / 2; strip.position.y = 0.007; scene.add(strip);
+
+/* ---------- scan FX ---------- */
+const solidPlane = new THREE.Plane(V(0, 0, -1), 100);
+const holoPlane = new THREE.Plane(V(0, 0, 1), -100);
+const holoMat = new THREE.MeshBasicMaterial({ color: 0x2a9fe6, wireframe: true, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, clippingPlanes: [holoPlane] });
+const scanSheet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.0), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uOp: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec2 vUv; uniform float uOp; void main(){ float fx=smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x); float fy=smoothstep(1.,.0,vUv.y); vec3 c=vec3(.23,.72,1.); gl_FragColor=vec4(c*(0.35+fy*0.9), fx*fy*uOp*0.55);} '
+}));
+scanSheet.position.y = 1.0; scanSheet.visible = false; scene.add(scanSheet);
+const scanLine = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.03), new THREE.MeshBasicMaterial({ color: 0x7fd3ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+scanLine.rotation.x = -Math.PI / 2; scanLine.position.y = 0.01; scanLine.visible = false; scene.add(scanLine);
+
+/* ---------- post ---------- */
+let composer = null, bloom = null;
+if (!isMobile) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.92);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+
+/* ---------- plate texture ---------- */
+function plateTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#f4f5f2'; g.fillRect(0, 0, 512, 128);
+  g.fillStyle = '#0f3fb0'; g.fillRect(0, 0, 58, 128); g.fillRect(454, 0, 58, 128);
+  g.fillStyle = '#ffd200';
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(29 + Math.cos(a) * 15, 40 + Math.sin(a) * 15, 2.6, 0, Math.PI * 2); g.fill(); }
+  g.font = 'bold 34px Arial'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('I', 29, 108);
+  g.fillStyle = '#111'; g.font = 'bold 86px Arial Narrow, Arial'; g.textBaseline = 'middle';
+  g.fillText('GT 718 TL', 256, 68);
+  g.strokeStyle = '#222'; g.lineWidth = 4; g.strokeRect(2, 2, 508, 124);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t;
+}
+const plateTex = plateTexture();
+
+/* ---------- car ---------- */
+const carGroup = new THREE.Group(); scene.add(carGroup);
+const S = {}; // refs
+const holoMeshes = [];
+let ready = false, gltfRef = null;
+
+function sanitize(m) {
+  if (!m) return;
+  if (m.emissiveMap && m.emissiveMap.image && m.emissiveMap.image.width === 512 && m.emissiveMap.image.height === 128) { m.emissiveMap = null; m.emissive.setRGB(0, 0, 0); }
+  if (m.name === 'License') { m.map = plateTex; m.color.set(0xffffff); }
+  if (m.name === 'Tireside') { m.map = null; m.color.set(0x161616); }
+  if (m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = Math.min(m.opacity, 0.32); m.roughness = Math.min(m.roughness, 0.05); m.metalness = 0; m.depthWrite = false; }
+  m.clippingPlanes = [solidPlane]; m.clipShadows = true;
+  m.needsUpdate = true;
+}
+function applyMaterials() {
+  carGroup.traverse(o => { if (o.isMesh && !o.userData.holo) (Array.isArray(o.material) ? o.material : [o.material]).forEach(sanitize); });
+  S.headlights = []; S.brakes = [];
+  carGroup.traverse(o => { if (o.isMesh && o.material) { if (o.material.name === 'Headlight') S.headlights.push(o.material); if (o.material.name === 'Brakelight') S.brakes.push(o.material); } });
+}
+
+const loader = new GLTFLoader();
+async function fetchModel() {
+  const setP = p => { $('#pct').textContent = Math.round(p * 100) + '%'; $('#bar').style.width = (p * 100) + '%'; };
+  const res = await fetch('./assets/car.js');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const total = +res.headers.get('content-length') || 15704939;
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (; ;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; setP(Math.min(0.97, got / total)); }
+  const all = new Uint8Array(got); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const txt = new TextDecoder().decode(all); const a = txt.indexOf('"') + 1, b = txt.lastIndexOf('"');
+  const bin = atob(txt.slice(a, b)); const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  setP(1); return buf.buffer;
+}
+fetchModel().then(buf => loader.parse(buf, './', onModel, err => { console.error(err); $('#ltxt').textContent = 'Errore nel caricamento del modello 3D'; }))
+  .catch(err => { console.error(err); $('#ltxt').textContent = 'Errore nel caricamento del modello 3D'; });
+async function onModel(gltf) {
+  gltfRef = gltf;
+  const root = gltf.scene; S.root = root; carGroup.add(root);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const box = new THREE.Box3().setFromObject(root); const c = box.getCenter(V(0, 0, 0));
+  root.position.set(-c.x, -box.min.y, -c.z); root.updateMatrixWorld(true);
+  S.box = new THREE.Box3().setFromObject(root);
+
+  // wheel front left -> pivot at hub
+  const wFL = root.getObjectByName('WheelFrontL');
+  let tire = null; wFL.traverse(o => { if (o.isMesh && o.material && o.material.name === 'Tireside') tire = o; });
+  if (!tire) wFL.traverse(o => { if (o.isMesh && !tire) tire = o; });
+  const tb = new THREE.Box3().setFromObject(tire); const hub = tb.getCenter(V(0, 0, 0)); const ts = tb.getSize(V(0, 0, 0));
+  S.hub = hub; S.R = Math.max(ts.y, ts.z) / 2; S.W = ts.x / 2; S.sign = Math.sign(hub.x) || 1;
+  const pivot = new THREE.Group(); pivot.position.copy(hub); carGroup.add(pivot); pivot.updateMatrixWorld(true);
+  pivot.attach(wFL); S.pivot = pivot;
+  const axle = V(1, 0, 0).transformDirection(tire.matrixWorld).normalize(); S.axle = V(1, 0, 0); // axle aligned with X
+  const newPivot = pivot.clone(true); newPivot.visible = false; carGroup.add(newPivot); S.newPivot = newPivot;
+
+  // doors, hood
+  S.doorL = root.getObjectByName('BodyDoorLColor1'); S.doorR = root.getObjectByName('BodyDoorRColor1'); S.hood = root.getObjectByName('BodyHood');
+  ['doorL', 'doorR', 'hood'].forEach(k => { if (S[k]) S[k].userData.base = S[k].rotation.clone(); });
+  const eng = root.getObjectByName('Engine'); S.engine = eng ? new THREE.Box3().setFromObject(eng).getCenter(V(0, 0, 0)) : V(0, 0.7, 1.5);
+  const disc = root.getObjectByName('WheelFrontLBrakeDisc'); S.disc = disc ? new THREE.Box3().setFromObject(disc).getCenter(V(0, 0, 0)) : hub.clone();
+
+  // holo copies
+  const list = []; carGroup.traverse(o => { if (o.isMesh) list.push(o); });
+  list.forEach(o => { const h = new THREE.Mesh(o.geometry, holoMat); h.userData.holo = true; h.raycast = () => { }; h.visible = false; h.castShadow = false; o.add(h); holoMeshes.push(h); });
+
+  applyMaterials();
+  ao.scale.set((S.box.max.x - S.box.min.x) / 2.2, (S.box.max.z - S.box.min.z) / 4.3, 1);
+  buildLabels();
+  measure();
+  await prewarm();
+  ready = true;
+  setTimeout(() => { $('#loader').classList.add('done'); S.bootT = performance.now(); }, 250);
+}
+
+/* ---------- prewarm: compile all materials / effects once ---------- */
+async function prewarm() {
+  $('#ltxt').textContent = 'Accensione motore';
+  try {
+    const parser = gltfRef.parser, ext = parser.json.extensions && parser.json.extensions.KHR_materials_variants;
+    const idx = new Set(); carGroup.traverse(o => { const ve = o.userData.gltfExtensions && o.userData.gltfExtensions.KHR_materials_variants; if (ve) ve.mappings.forEach(m => idx.add(m.material)); });
+    const mats = await Promise.all([...idx].map(i => parser.getDependency('material', i)));
+    mats.forEach(sanitize);
+    const g = new THREE.Group(); const geo = new THREE.SphereGeometry(0.001, 4, 4);
+    mats.forEach(m => { const x = new THREE.Mesh(geo, m); x.position.set(0, -5, 0); g.add(x); if (m.name && m.name.startsWith('Paint')) { const b = blueOf(m); const y = new THREE.Mesh(geo, b); y.position.set(0, -5, 0); g.add(y); } });
+    scene.add(g);
+    holoMeshes.forEach(h => h.visible = true); S.newPivot.visible = true; scanSheet.visible = scanLine.visible = true;
+    if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    holoMeshes.forEach(h => h.visible = false); S.newPivot.visible = false; scanSheet.visible = scanLine.visible = false;
+    scene.remove(g);
+  } catch (e) { console.warn(e); }
+}
+/* ---------- variants ---------- */
+const blueCache = {};
+function blueOf(mat) {
+  if (!blueCache[mat.name]) {
+    const b = mat.clone(); b.color.set(mat.name.startsWith('Paint 1') ? 0x0d2c6e : 0x0a1838);
+    b.metalness = 0.55; b.roughness = 0.22; if ('clearcoat' in b) { b.clearcoat = 1; b.clearcoatRoughness = 0.05; }
+    if ('iridescence' in b) b.iridescence = 0; sanitize(b); blueCache[mat.name] = b;
+  }
+  return blueCache[mat.name];
+}
+async function selectVariant(name) {
+  if (!gltfRef) return;
+  const parser = gltfRef.parser; const ext = parser.json.extensions && parser.json.extensions.KHR_materials_variants;
+  const base = name === 'Blue' ? 'Graphite' : name;
+  const vi = ext ? ext.variants.findIndex(v => v.name.includes(base === 'Carmine' ? 'Carmine' : base === 'Pearl' ? 'Pearl' : 'Graphite')) : -1;
+  const jobs = [];
+  carGroup.traverse(o => {
+    if (!o.isMesh || o.userData.holo) return;
+    const ve = o.userData.gltfExtensions && o.userData.gltfExtensions.KHR_materials_variants;
+    if (!ve) return;
+    if (!o.userData.orig) o.userData.orig = o.material;
+    const map = ve.mappings.find(m => m.variants.includes(vi));
+    jobs.push((map ? parser.getDependency('material', map.material) : Promise.resolve(o.userData.orig)).then(mat => {
+      if (name === 'Blue' && mat.name && mat.name.startsWith('Paint')) mat = blueOf(mat);
+      o.material = mat;
+    }));
+  });
+  await Promise.all(jobs); applyMaterials();
+}
+document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); selectVariant(b.dataset.v);
+}));
+
+/* ---------- labels ---------- */
+const labels = [];
+function addLabel(text, sub, anchorFn, visFn, flip) {
+  const el = document.createElement('div'); el.className = 'lbl' + (flip ? ' flip' : '');
+  el.innerHTML = `<span class="stem"></span><span class="dot"></span><span class="tag">${text}${sub ? `<small>${sub}</small>` : ''}</span>`;
+  $('#labels').appendChild(el); labels.push({ el, anchorFn, visFn });
+}
+let fallenPos = V(0, 0, 0);
+function buildLabels() {
+  const B = S.box, sx = S.sign;
+  const g = () => sec('gomme').p, pr = () => sec('protezione').p, cf = () => sec('cofano').p;
+  addLabel('Tagliandi e revisioni', 'sempre inclusi', () => S.engine.clone().add(V(0, 0.15, 0)), () => cf() > 0.5 && cf() < 0.97);
+  addLabel('Freni e dischi', 'controllati e sostituiti', () => V(S.hub.x + sx * 0.05, S.hub.y + 0.25, S.hub.z + 0.1), () => cf() > 0.58 && cf() < 0.97, true);
+  const F = () => fallenPos;
+  addLabel('Estive e invernali', 'incluse nel canone', () => F().clone().add(V(0, 0.12, 0)), () => g() > 0.78 && g() < 0.9);
+  addLabel('Cambio stagionale', 'con deposito gomme', () => F().clone().add(V(sx * 0.35, 0.08, 0.22)), () => g() > 0.79 && g() < 0.9);
+  addLabel('Foratura?', 'assistenza h24', () => F().clone().add(V(-sx * 0.28, 0.08, -0.3)), () => g() > 0.8 && g() < 0.9, true);
+  addLabel('Usura', 'sostituzione inclusa', () => F().clone().add(V(-sx * 0.1, 0.08, 0.36)), () => g() > 0.81 && g() < 0.9, true);
+  const mx = -sx; // camera side for protection
+  addLabel('RCA', 'responsabilità civile', () => V(mx * 0.75, B.max.y * 0.5, B.max.z * 0.82), () => pr() > 0.3 && pr() < 0.8);
+  addLabel('Kasko', 'danni al veicolo', () => V(mx * 1.05, B.max.y * 0.42, 0.15), () => pr() > 0.34 && pr() < 0.8);
+  addLabel('Cristalli', 'parabrezza e vetri', () => V(mx * 0.3, B.max.y * 0.86, B.max.z * 0.25), () => pr() > 0.38 && pr() < 0.8);
+  addLabel('Grandine', 'ed eventi atmosferici', () => V(0, B.max.y * 1.0, -0.4), () => pr() > 0.42 && pr() < 0.8, true);
+  addLabel('Furto e incendio', 'coperti', () => V(mx * 0.8, B.max.y * 0.62, B.min.z * 0.78), () => pr() > 0.46 && pr() < 0.8, true);
+}
+const proj = V(0, 0, 0);
+function updateLabels() {
+  for (const L of labels) {
+    let vis = L.visFn();
+    if (vis) {
+      proj.copy(L.anchorFn()).project(camera);
+      if (proj.z > 1) vis = false;
+      else { const x = (proj.x * .5 + .5) * innerWidth, y = (-proj.y * .5 + .5) * innerHeight; L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+    }
+    if (vis !== L.v) { L.el.classList.toggle('vis', vis); L.v = vis; }
+  }
+}
+
+/* ---------- sections / scroll ---------- */
+const secs = [...document.querySelectorAll('[data-scene]')].map((el, i) => ({ el, i, name: el.dataset.scene, label: el.dataset.label, top: 0, h: 0, e: 0, p: 0 }));
+const byName = Object.fromEntries(secs.map(s => [s.name, s]));
+const sec = n => byName[n];
+let vh = innerHeight;
+function measure() { vh = innerHeight; secs.forEach(s => { s.top = s.el.offsetTop; s.h = s.el.offsetHeight; }); }
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (composer) composer.setSize(innerWidth, innerHeight); measure();
+});
+measure();
+const dots = $('#dots');
+secs.forEach(s => { const b = document.createElement('button'); b.innerHTML = `${s.label}<i></i>`; b.onclick = () => go(s.name); dots.appendChild(b); s.dot = b; });
+function go(name) { const s = sec(name); if (!s) return; const extra = name === 'contatti' ? 0 : (name === 'hero' ? 0 : vh * 0.05); const y = s.top + extra; if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else scrollTo({ top: y, behavior: 'smooth' }); }
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.go); }));
+
+let ssy = scrollY, lenis = null;
+import('./assets/lenis.js').then(m => {
+  const Lenis = m.default; lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+}).catch(() => { });
+function updateSections() {
+  for (const s of secs) {
+    s.e = s.i === 0 ? 1 : clamp01((ssy - (s.top - vh)) / vh);
+    s.p = clamp01((ssy - s.top) / Math.max(1, s.h - vh));
+  }
+}
+
+/* ---------- camera rigs ---------- */
+let mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
+const tmpA = V(0, 0, 0), tmpB = V(0, 0, 0);
+function orbit(angle, r, y, target) { return { pos: V(Math.sin(angle) * r, y, Math.cos(angle) * r).add(V(target.x, 0, target.z)), target }; }
+function mixRig(a, b, t) { return { pos: a.pos.clone().lerp(b.pos, t), target: a.target.clone().lerp(b.target, t) }; }
+
+function wheelState(p) {
+  // returns pivot transform for the old wheel, new wheel, and camera blend data
+  const sx = S.sign, R = S.R, W = S.W, hub = S.hub;
+  const pos = hub.clone(); const q = new THREE.Quaternion();
+  const slide = easeInOut(range(p, 0.10, 0.28)) * 0.62;
+  const rollU = range(p, 0.30, 0.62); const dist = easeOut(rollU) * 2.5;
+  const fallU = range(p, 0.60, 0.76);
+  let phi = 0;
+  if (fallU > 0) { phi = fallU < 0.72 ? Math.pow(fallU / 0.72, 2) : 1 - 0.06 * Math.sin((fallU - 0.72) / 0.28 * Math.PI * 2.2) * Math.exp(-(fallU - 0.72) / 0.28 * 3) * (1 - (fallU - 0.72) / 0.28); phi *= Math.PI / 2; }
+  const wob = Math.sin(dist * 5) * 0.035 * rollU * (1 - fallU);
+  const tilt = phi + wob;
+  pos.x += sx * (slide + R * Math.sin(tilt) + W * (1 - Math.cos(tilt)));
+  pos.y = hub.y - R + (W * Math.sin(Math.abs(tilt)) + R * Math.cos(tilt));
+  pos.z += dist;
+  const spin = dist / R + fallU * 0.35;
+  const qs = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), spin);
+  const qt = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -sx * tilt);
+  q.multiplyQuaternions(qt, qs);
+  return { pos, q };
+}
+
+function rigFor(name, p) {
+  const T = V(0, 0.55, 0), sx = S.sign || 1, hub = S.hub || V(0.9, 0.38, 1.4);
+  switch (name) {
+    case 'hero': { const a = 0.68 * sx + p * 0.35 * sx; return orbit(a, 7.6 - p * 1.0, 1.75 - p * 0.25, T); }
+    case 'colore': { const a = (1.7 + p * 0.9) * -sx; return orbit(a, 6.4 - p * 0.4, 1.25 + p * 0.25, V(0, 0.55, 0.1)); }
+    case 'cofano': { const t = smooth(range(p, 0, 0.55)); return { pos: V(-sx * (5.4 - t * 1.0), 3.6 - t * 0.3, 7.6 - t * 1.0), target: V(0, 0.6, 0.6 + t * 0.4) }; }
+    case 'gomme': {
+      const hubV = { pos: hub.clone().add(V(sx * 3.5, 0.75, 2.0)), target: hub.clone().add(V(sx * 0.25, -0.02, 0.15)) };
+      if (!S.hub) return hubV;
+      const w = wheelState(p).pos;
+      const follow = { pos: w.clone().add(V(sx * 2.7, 1.25, 1.8)), target: w.clone().add(V(0, -0.05, 0)) };
+      const top = { pos: fallenPos.clone().add(V(sx * 1.5, 2.3, 1.4)), target: fallenPos.clone() };
+      if (p < 0.30) return mixRig(hubV, { pos: hubV.pos.clone().add(V(-sx * 0.5, -0.1, -0.3)), target: hubV.target }, smooth(range(p, 0.05, 0.28)));
+      const hubIn = { pos: hubV.pos.clone().add(V(-sx * 0.5, -0.1, -0.3)), target: hubV.target };
+      if (p < 0.62) return mixRig(hubIn, follow, smooth(range(p, 0.30, 0.44)));
+      if (p < 0.90) return mixRig(follow, top, smooth(range(p, 0.62, 0.80)));
+      return mixRig(top, hubV, smooth(range(p, 0.90, 1.0)));
+    }
+    case 'protezione': { return { pos: V(-sx * (9.4 - p * 0.6), 2.2 + p * 0.5, 0.8 - p * 3.0), target: V(0, 0.55, 0) }; }
+    case 'servizi': { const t = smooth(range(p, 0, 0.6)); return { pos: V(sx * (6.8 - t * 1.6), 2.3 - t * 0.35, 3.8 - t * 2.4), target: V(0, 0.65, -0.2) }; }
+    case 'come': { return orbit(Math.PI + 0.62 * -sx - p * 0.2 * sx, 7.0 - p * 0.6, 1.7, V(0, 0.6, 0)); }
+    case 'contatti': { return orbit(Math.PI + 0.9 * -sx, 9.2, 3.1, V(0, 0.4, 0)); }
+  }
+  return { pos: V(6, 2, 6), target: T };
+}
+
+/* ---------- form ---------- */
+const km = $('#km'), kmv = $('#kmv');
+km.addEventListener('input', () => kmv.textContent = Number(km.value).toLocaleString('it-IT') + ' km');
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target; const nome = f.nome.value.trim(); const email = f.email.value.trim();
+  if (!nome || !/^\S+@\S+\.\S+$/.test(email)) { (nome ? f.email : f.nome).focus(); (nome ? f.email : f.nome).style.borderColor = '#ff6b6b'; return; }
+  $('#okp').innerHTML = `Grazie ${nome.split(' ')[0]}! Hai chiesto: <b style="color:#eef1f6">${f.tipo.value}, ${f.durata.value}, ${kmv.textContent} all’anno</b>.<br><br>Questa è una versione dimostrativa: nel sito definitivo la richiesta arriverà direttamente all’azienda.`;
+  $('#fields').style.display = 'none'; $('#ok').classList.add('show');
+});
+$('#again').onclick = () => { $('#fields').style.display = 'grid'; $('#ok').classList.remove('show'); };
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+const camPos = V(7, 2, 7), camTgt = V(0, 0.55, 0);
+let first = true, viewOff = 0, lastCur = -1, lastSig = '';
+/* adaptive quality: if the PC struggles, lower the load automatically */
+let fpsAcc = 0, fpsN = 0, qLevel = 0;
+function perf(dt) {
+  if (!ready || !S.bootT || performance.now() - S.bootT < 2500) return;
+  fpsAcc += dt; fpsN++;
+  if (fpsN >= 90) {
+    const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0;
+    if (avg > 1 / 42 && qLevel < 3) {
+      qLevel++;
+      if (qLevel === 1) { PR = Math.max(1, PR - 0.5); renderer.setPixelRatio(PR); if (composer) composer.setPixelRatio(PR); }
+      if (qLevel === 2 && composer) { composer = null; }
+      if (qLevel === 3) { PR = Math.max(0.75, PR - 0.25); renderer.setPixelRatio(PR); }
+    }
+  }
+}
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05); const time = clock.elapsedTime;
+  if (lenis) { lenis.raf(performance.now()); ssy += (lenis.animatedScroll - ssy) * (1 - Math.exp(-dt * 14)); }
+  else ssy += (scrollY - ssy) * (1 - Math.exp(-dt * 7.5));
+  if (Math.abs((lenis ? lenis.animatedScroll : scrollY) - ssy) < 0.2) ssy = lenis ? lenis.animatedScroll : scrollY;
+  perf(dt);
+  updateSections();
+
+  // active section
+  let ai = 0; for (const s of secs) if (s.e > 0) ai = s.i;
+  const A = secs[ai];
+  let cur = 0; for (const s of secs) if (ssy + vh * 0.5 >= s.top) cur = s.i;
+  if (cur !== lastCur) { secs.forEach(s => { s.el.classList.toggle('on', s.i === cur); s.dot.classList.toggle('on', s.i === cur); }); lastCur = cur; }
+  const docH = document.documentElement.scrollHeight - vh; $('#prog').style.transform = `scaleX(${docH > 0 ? (ssy / docH).toFixed(4) : 0})`;
+
+  if (ready) {
+    const g = sec('gomme'), cf = sec('cofano'), pr = sec('protezione'), sv = sec('servizi'), cm = sec('come');
+    // wheel
+    fallenPos = wheelState(0.9).pos;
+    const ws = wheelState(g.p);
+    S.pivot.position.copy(ws.pos); S.pivot.quaternion.copy(ws.q);
+    S.pivot.visible = g.p < 0.985;
+    const nu = range(g.p, 0.9, 0.99);
+    S.newPivot.visible = g.p >= 0.9;
+    S.newPivot.position.copy(S.hub).add(V(S.sign * 0.7 * (1 - easeOut(nu)), 0, 0));
+    S.newPivot.quaternion.identity();
+
+    // hood (open in cofano, close as gomme enters)
+    const hoodA = smooth(range(cf.p, 0.12, 0.45)) * (1 - smooth(g.e)) * 0.8;
+    if (S.hood) S.hood.rotation.x = S.hood.userData.base.x + hoodA;
+    // doors (servizi), close as come enters
+    const doorA = smooth(range(sv.p, 0.08, 0.42)) * (1 - smooth(cm.e)) * 1.05;
+    if (S.doorL) S.doorL.rotation.z = S.doorL.userData.base.z - doorA;
+    if (S.doorR) S.doorR.rotation.z = S.doorR.userData.base.z + doorA;
+
+    // scan
+    const B = S.box; const zF = B.max.z + 0.25, zR = B.min.z - 0.25;
+    const inScan = pr.e > 0.6 && pr.p < 0.999;
+    let s = 100;
+    if (inScan) {
+      const a = smooth(range(pr.p, 0.05, 0.42)), b = smooth(range(pr.p, 0.62, 0.95));
+      s = b > 0 ? THREE.MathUtils.lerp(zR, zF, b) : THREE.MathUtils.lerp(zF, zR, a);
+      if (pr.p < 0.05) s = zF;
+    }
+    solidPlane.constant = s; holoPlane.constant = -s;
+    const holoOn = inScan && s < zF - 0.01;
+    holoMeshes.forEach(h => h.visible = holoOn);
+    const showSheet = inScan && s < zF - 0.01 && s > zR + 0.01 && (pr.p < 0.45 || pr.p > 0.6);
+    scanSheet.visible = scanLine.visible = showSheet;
+    scanSheet.position.z = scanLine.position.z = s; scanSheet.material.uniforms.uOp.value = showSheet ? 1 : 0;
+    holoMat.opacity = 0.055 + 0.015 * Math.sin(time * 6);
+
+    // lights
+    const boot = S.bootT ? clamp01((performance.now() - S.bootT) / 1400) : 0;
+    const flick = boot < 1 ? (Math.sin(boot * 40) > 0.2 ? 1 : 0.15) * boot : 1;
+    S.headlights.forEach(m => m.emissiveIntensity = 10 * flick);
+    S.brakes.forEach(m => m.emissiveIntensity = 2 + 6 * smooth(cm.e));
+    strip.material.opacity = 0.18 + 0.1 * Math.sin(time * 1.2);
+    const sig = g.p.toFixed(3) + '|' + hoodA.toFixed(3) + '|' + doorA.toFixed(3);
+    if (sig !== lastSig) { renderer.shadowMap.needsUpdate = true; lastSig = sig; }
+  }
+
+  // camera
+  if (ready || first) {
+    let rig;
+    if (ai > 0 && A.e < 1) rig = mixRig(rigFor(secs[ai - 1].name, 1), rigFor(A.name, 0), easeInOut(A.e));
+    else rig = rigFor(A.name, A.p);
+    if (A.name === 'hero' && ai === 0) { const sw = Math.sin(time * 0.25) * 0.18; rig = rigFor('hero', A.p); const r = rig.pos.clone().sub(rig.target); r.applyAxisAngle(V(0, 1, 0), sw);
+      const intro = S.bootT ? 1 - easeInOut(clamp01((performance.now() - S.bootT) / 3200)) : 1; r.applyAxisAngle(V(0, 1, 0), intro * 1.1).multiplyScalar(1 + intro * 0.55); r.y = r.y * (1 - intro * 0.55) + intro * 0.05;
+      rig.pos = rig.target.clone().add(r); }
+    // portrait: pull back
+    const asp = innerWidth / innerHeight; if (asp < 1) { const k = 1 + (1 - asp) * 0.95; rig.pos = rig.target.clone().add(rig.pos.clone().sub(rig.target).multiplyScalar(k)); rig.target = rig.target.clone().add(V(0, -0.35 * (1 - asp), 0)); }
+    mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
+    const right = V(0, 0, 0).subVectors(rig.pos, rig.target).cross(V(0, 1, 0)).normalize();
+    rig.pos.addScaledVector(right, -mouse.sx * 0.35).add(V(0, mouse.sy * 0.2, 0));
+    if (first) { camPos.copy(rig.pos); camTgt.copy(rig.target); first = false; }
+    const ck = 1 - Math.exp(-dt * 9); camPos.lerp(rig.pos, ck); camTgt.lerp(rig.target, ck);
+    camera.position.copy(camPos); camera.lookAt(camTgt);
+    // keep the car clear of the text card (desktop)
+    const sideOf = n => ({ hero: -1, colore: 1, cofano: 0.75, gomme: -1.25, protezione: 0.7, servizi: -1 })[n] || 0;
+    let want = 0;
+    if (innerWidth > 820) want = (ai > 0 && A.e < 1) ? THREE.MathUtils.lerp(sideOf(secs[ai - 1].name), sideOf(A.name), easeInOut(A.e)) : sideOf(A.name);
+    viewOff += (want - viewOff) * (1 - Math.exp(-dt * 5));
+    if (Math.abs(viewOff) > 0.002) camera.setViewOffset(innerWidth, innerHeight, viewOff * 0.2 * innerWidth, 0, innerWidth, innerHeight);
+    else camera.clearViewOffset();
+  }
+
+  if (ready) updateLabels();
+  if (composer) composer.render(); else renderer.render(scene, camera);
+}
+frame();
+</script>
+</body>
+</html>
