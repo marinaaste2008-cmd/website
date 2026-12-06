@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tommaso Siti Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-professional: a freelancer's calm, credible offer to small breeders
+   IDEA a printed price sheet from a small studio: one product, one price, real examples
+   PICTURE a laptop and phone showing the breeder demo site, drawn large
+   COLOUR white ground, deep pine band, Bernese rust accent shared with the demo
+   TYPE Outfit display + Source Sans 3
+   LAYOUT title across the top, device picture below full width; offer and works in bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#16130f,#eef2ec);--soft:light-dark(#585a53,#b5bfb6);--pine:light-dark(#1f4d3a,#173b2c);--pine2:light-dark(#eaf2ed,#16241c);--rust:light-dark(#b4531d,#e08a4f);--line:light-dark(#dde4df,#2a3a30);--card:light-dark(#fff,#15211a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,58px)}
+h2{font-size:clamp(28px,3.8vw,40px)}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+html:not(.en) .en,html.en .it{display:none}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{font:700 20px Outfit;text-decoration:none;margin-right:auto}
+.logo span.dot{color:var(--rust)}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lang button{font:600 14px Outfit;border:0;background:none;color:var(--soft);padding:8px 12px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--pine);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;font:600 16px Outfit;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap}
+.btn.p{background:#1f9d55;color:#fff}
+.btn.s{border-color:currentColor}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero p{font-size:clamp(17px,1.5vw,20px)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.dev{background:var(--pine2);border-radius:24px;padding:clamp(16px,3vw,36px)}
+.dev svg{display:block;width:100%;height:auto}
+.offer{background:var(--pine);color:#fff}
+.offer .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:start}
+.price{font:700 clamp(64px,9vw,112px) Outfit;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.price small{font-size:.28em;letter-spacing:0;font-weight:500;opacity:.85}
+.incl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px 28px}
+.incl li{padding-left:30px;position:relative}
+.incl li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:var(--rust);box-shadow:inset 0 0 0 5px var(--rust),inset 0 0 0 9px #fff}
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{background:var(--pine2);padding:18px}
+.card .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pine2);white-space:nowrap}
+.muted{color:var(--soft);font-size:15px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-top:24px}
+.why div{border-top:3px solid var(--rust);padding-top:14px}
+.steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps li::before{content:counter(s);font:700 30px Outfit;color:var(--rust);display:block;line-height:1;margin-bottom:6px}
+.alt{background:var(--pine2)}
+.cta{text-align:left}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.num{font:600 20px Outfit;white-space:nowrap}
+.grp{margin-top:40px}
+.grp h3{font-size:22px;margin-bottom:14px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.site{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .15s}
+.site:hover{transform:translateY(-2px);border-color:var(--rust)}
+.site .bar{height:86px;display:flex;align-items:flex-end;padding:12px 14px;color:#fff;font:700 19px Outfit;line-height:1.1}
+.site .d{padding:10px 14px 14px;font-size:15px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.site{transition:none}}
+footer{background:#111;color:#cfd6d0;font-size:15px;padding:24px max(5vw,16px)}
+@media(max-width:800px){.hero,.offer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top">Tommaso<span class="dot">.</span> <span class="it">Siti web</span><span class="en">Websites</span></a>
+  <div class="lang" role="group" aria-label="Lingua / Language"><button id="l-it" aria-pressed="true">IT</button><button id="l-en" aria-pressed="false">EN</button></div>
+  <a class="btn p sm wa" href="#">WhatsApp</a>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <h1><span class="it">Siti web per allevamenti di cani e gatti</span><span class="en">Websites for dog and cat breeders</span></h1>
+    <p><span class="it">Realizzo siti chiari ed eleganti che presentano i vostri riproduttori, le cucciolate e la vostra serietà, così le famiglie giuste vi trovano e vi contattano direttamente.</span><span class="en">I build clear, elegant websites that present your breeding dogs, litters and standards, so the right families find you and contact you directly.</span></p>
+    <div class="btns">
+      <a class="btn p wa" href="#"><span class="it">Scrivimi su WhatsApp</span><span class="en">Message me on WhatsApp</span></a>
+      <a class="btn s" href="#lavori"><span class="it">Vedi un esempio</span><span class="en">See an example</span></a>
+    </div>
+  </div>
+  <div class="dev"><svg viewBox="0 0 640 400" role="img" aria-label="Esempio di sito per allevamento su computer e telefono">
+    <defs>
+      <g id="mini">
+        <rect width="480" height="280" fill="#23211c"/>
+        <image href="https://images.unsplash.com/photo-1593037029292-a850b2142c46?auto=format&amp;fit=crop&amp;w=1000&amp;q=70" width="480" height="280" preserveAspectRatio="xMidYMid slice"/>
+        <rect width="480" height="280" fill="url(#shade)"/>
+        <text x="16" y="20" fill="#fff" font-family="Instrument Serif, Georgia, serif" font-size="13">Casa Ambrata</text>
+        <text x="18" y="214" fill="#fff" font-family="Instrument Serif, Georgia, serif" font-size="34">Golden Retriever</text>
+        <text x="18" y="250" fill="#fff" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="34">cresciuti in casa</text>
+      </g>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#14120e" stop-opacity="0"/><stop offset="1" stop-color="#14120e" stop-opacity=".65"/></linearGradient>
+    </defs>
+    <ellipse cx="320" cy="384" rx="300" ry="10" fill="#000" opacity=".1"/>
+    <rect x="40" y="20" width="500" height="320" rx="16" fill="#23262a"/>
+    <rect x="50" y="30" width="480" height="300" rx="6" fill="#111"/>
+    <svg x="50" y="40" width="480" height="280" viewBox="0 0 480 280"><use href="#mini"/></svg>
+    <path d="M10 340h560l-24 32H34z" fill="#c9ccd0"/><path d="M10 340h560v6H10z" fill="#e2e4e7"/><rect x="250" y="342" width="80" height="6" rx="3" fill="#a9adb2"/>
+    <rect x="482" y="130" width="140" height="262" rx="22" fill="#1a1c1f"/>
+    <rect x="490" y="140" width="124" height="242" rx="16" fill="#cfe3ea"/>
+    <image href="https://images.unsplash.com/photo-1583160247711-2191776b4b91?auto=format&amp;fit=crop&amp;w=400&amp;q=70" x="490" y="140" width="124" height="160" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="490" y="300" width="124" height="82" fill="#fff"/>
+    <text x="500" y="320" font-family="Georgia,serif" font-size="12" fill="#16130f">Brina</text><rect x="500" y="326" width="96" height="6" rx="3" fill="#888"/><rect x="500" y="338" width="80" height="6" rx="3" fill="#888"/>
+    <rect x="500" y="352" width="104" height="20" rx="10" fill="#1f9d55"/>
+    <rect x="532" y="144" width="40" height="6" rx="3" fill="#1a1c1f"/>
+  </svg></div>
+</div></header>
+
+<section class="band offer" id="offerta"><div class="wrap">
+  <div>
+    <p style="margin:0 0 4px;font-weight:600"><span class="it">Sito completo, prezzo unico</span><span class="en">Complete website, one price</span></p>
+    <div class="price">400&nbsp;€</div>
+    <p style="opacity:.9;margin-top:12px"><span class="it">Nessun costo nascosto. Preventivo chiaro prima di iniziare.</span><span class="en">No hidden costs. A clear quote before we start.</span></p>
+  </div>
+  <div>
+    <h2><span class="it">Cosa è incluso</span><span class="en">What's included</span></h2>
+    <ul class="incl">
+      <li><span class="it">Design su misura per il vostro allevamento</span><span class="en">Custom design for your kennel</span></li>
+      <li><span class="it">Perfetto su telefono, tablet e computer</span><span class="en">Works perfectly on phone, tablet and desktop</span></li>
+      <li><span class="it">Pagine per riproduttori, cucciolate e salute</span><span class="en">Pages for breeding dogs, litters and health</span></li>
+      <li><span class="it">Pulsante WhatsApp e modulo di contatto</span><span class="en">WhatsApp button and contact form</span></li>
+      <li><span class="it">Versione in italiano e in inglese</span><span class="en">Italian and English versions</span></li>
+      <li><span class="it">Pubblicazione online e assistenza dopo la consegna</span><span class="en">Publishing online and support after delivery</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="lavori"><div class="wrap">
+  <h2><span class="it">Lavori</span><span class="en">Work</span></h2>
+  <p class="muted"><span class="it">Un esempio di sito per allevamento, pensato per mostrare come potrebbe apparire il vostro.</span><span class="en">An example breeder website showing how yours could look.</span></p>
+  <div class="works">
+    <article class="card">
+      <div class="pic"><svg viewBox="0 0 480 280" role="img" aria-label="Anteprima Casa Ambrata"><use href="#mini"/></svg></div>
+      <div class="body">
+        <h3>Casa Ambrata</h3>
+        <span class="muted"><span class="it">Sito dimostrativo, allevamento di Golden Retriever</span><span class="en">Demo site, Golden Retriever kennel</span></span>
+        <div class="tags"><span class="tag">Animazioni</span><span class="tag"><span class="it">Cucciolate</span><span class="en">Litters</span></span><span class="tag"><span class="it">Test di salute</span><span class="en">Health tests</span></span><span class="tag">WhatsApp</span></div>
+        <div class="btns" style="margin-top:10px"><a class="btn s sm" href="casa-ambrata/"><span class="it">Apri il sito</span><span class="en">Open the site</span></a></div>
+      </div>
+    </article>
+  </div>
+  <div id="groups"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2><span class="it">Perché un sito, e non solo i social</span><span class="en">Why a website, not just social media</span></h2>
+  <div class="why">
+    <div><h3><span class="it">Credibilità</span><span class="en">Credibility</span></h3><p><span class="it">Le famiglie cercano un allevatore serio. Un sito con pedigree, test e foto dei genitori lo dimostra subito.</span><span class="en">Families look for a serious breeder. A site with pedigrees, tests and parent photos shows it at once.</span></p></div>
+    <div><h3><span class="it">Trovati su Google</span><span class="en">Found on Google</span></h3><p><span class="it">Chi cerca la vostra razza nella vostra zona arriva da voi, non solo da chi vi segue già.</span><span class="en">People searching for your breed in your area reach you, not only your current followers.</span></p></div>
+    <div><h3><span class="it">Meno domande ripetute</span><span class="en">Fewer repeat questions</span></h3><p><span class="it">Prezzi, tempi, documenti e FAQ sono già scritti: vi contattano persone informate.</span><span class="en">Timing, documents and FAQs are already there: the people who contact you are informed.</span></p></div>
+    <div><h3><span class="it">Clienti dall'estero</span><span class="en">Clients from abroad</span></h3><p><span class="it">La versione inglese vi apre a famiglie di tutta Europa.</span><span class="en">The English version opens you to families across Europe.</span></p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="it">Come lavoriamo</span><span class="en">How it works</span></h2>
+  <ol class="steps">
+    <li><h3><span class="it">Messaggio</span><span class="en">Message</span></h3><p><span class="it">Mi scrivete su WhatsApp e mi raccontate il vostro allevamento.</span><span class="en">You message me on WhatsApp about your kennel.</span></p></li>
+    <li><h3><span class="it">Materiale</span><span class="en">Material</span></h3><p><span class="it">Mi inviate foto e informazioni; vi aiuto io con i testi.</span><span class="en">You send photos and details; I help with the texts.</span></p></li>
+    <li><h3><span class="it">Bozza</span><span class="en">Draft</span></h3><p><span class="it">Vi mostro il sito e lo modifichiamo insieme finché non vi convince.</span><span class="en">I show you the site and we adjust it together until you're happy.</span></p></li>
+    <li><h3><span class="it">Online</span><span class="en">Live</span></h3><p><span class="it">Pubblico il sito e resto a disposizione per ogni aggiornamento.</span><span class="en">I publish the site and stay available for updates.</span></p></li>
+  </ol>
+</div></section>
+
+<section class="band offer cta"><div class="wrap">
+  <div><h2 style="margin:0"><span class="it">Parliamo del vostro sito</span><span class="en">Let's talk about your website</span></h2><p class="num" style="margin:6px 0 0">WhatsApp +39 389 009 6110</p></div>
+  <a class="btn p wa" href="#"><span class="it">Scrivimi su WhatsApp</span><span class="en">Message me on WhatsApp</span></a>
+</div></section>
+
+<footer>Tommaso · <span class="it">Siti web per allevatori, lavoro da remoto in Italia e all'estero</span><span class="en">Websites for breeders, working remotely in Italy and abroad</span></footer>
+
+<script>
+{
+const ready=new Set([]);
+const groups=[
+ {it:'Ristoranti e vino',en:'Restaurants and wine',s:[
+  ['Altavigna','altavigna','Cantina','Winery','#6b1f2a'],
+  ['Larch & Ember','larch-ember','Ristorante','Restaurant','#7a3b1a'],
+  ['Osteria Anguana','osteria-anguana','Osteria','Osteria','#8a5a2b']]},
+ {it:'Hotel e ospitalità',en:'Hotels and hospitality',s:[
+  ['Alba Dolomiti Lodge','alba-dolomiti-lodge','Hotel di montagna','Mountain hotel','#2d5470'],
+  ['Maso Fiorèl','maso-fiorel','Bed & breakfast','Bed & breakfast','#4f7a4a']]},
+ {it:'Servizi e professionisti',en:'Services and professionals',s:[
+  ['Steel & Lather','steel-lather','Barbiere','Barber shop','#23262a'],
+  ['Poliambulatorio Ginestra','poliambulatorio-ginestra','Studio medico','Medical clinic','#1d6f8a'],
+  ['Focusring Studio','focusring-studio','Studio','Studio','#3b3f6b'],
+  ['Wax City Valeting','wax-city','Cura auto','Car valeting','#0f4c5c'],
+  ['Noleggio lungo termine','noleggio','Noleggio auto','Car leasing','#3a4a5a']]},
+ {it:'Negozi online',en:'Online shops',s:[
+  ['RUBRA','rubra','E-commerce','E-commerce','#9c2a2a'],
+  ['BRACE','brace','E-commerce','E-commerce','#b4531d'],
+  ['Alvo','alvo','E-commerce','E-commerce','#2a5d4a']]}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('groups').innerHTML=groups.map(g=>({...g,s:g.s.filter(x=>ready.has(x[1]))})).filter(g=>g.s.length).map(g=>`<div class="grp"><h3><span class="it">${g.it}</span><span class="en">${g.en}</span></h3><div class="sites">${g.s.map(([n,id,di,de,c])=>(ready.has(id)?`<a class="site" href="lavori/${id}/">`:`<div class="site">`)+`<div class="bar" style="background:${c}">${esc(n)}</div><div class="d"><span class="it">${di}</span><span class="en">${de}</span></div>`+(ready.has(id)?`</a>`:`</div>`)).join('')}</div></div>`).join('');
+const num='393890096110';
+const txt={it:'Buongiorno Tommaso, ho visto il suo portfolio e vorrei informazioni per un sito per il mio allevamento.',en:'Hello Tommaso, I saw your portfolio and would like information about a website for my kennel.'};
+const setWa=l=>{for(const a of document.querySelectorAll('a.wa'))a.href='https://wa.me/'+num+'?text='+encodeURIComponent(txt[l])};
+const setLang=l=>{document.documentElement.classList.toggle('en',l=='en');document.documentElement.lang=l;document.getElementById('l-it').setAttribute('aria-pressed',l=='it');document.getElementById('l-en').setAttribute('aria-pressed',l=='en');setWa(l);try{localStorage.setItem('tsw-lang',l)}catch(e){}};
+document.getElementById('l-it').addEventListener('click',()=>setLang('it'));
+document.getElementById('l-en').addEventListener('click',()=>setLang('en'));
+let s=null;try{s=localStorage.getItem('tsw-lang')}catch(e){}
+setLang(s||((navigator.language||'it').startsWith('it')?'it':'en'));
+}
+</script>
+</body>
+</html>
