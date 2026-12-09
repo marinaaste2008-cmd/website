@@ -22,7 +22,7 @@
   --terra:#B44E36; --terra-d:#8E3A27; --pink:#E4A5A0; --orange:#F58C4A; --peach:#F3C4A6; --cream:#FFF9EF;
   --paper:#FBF1E6; --ink:#2B1A14; --soft:#6E564C; --line:#EAD9CB; --espresso:#24150F; --espresso-2:#2F1C15;
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif; --sans:Jost,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r:22px; --ease:cubic-bezier(.2,.7,.2,1);
+  --r:6px; --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -45,7 +45,7 @@ p{margin:0 0 1.05em;max-width:62ch}
 :focus-visible{outline:2px solid var(--terra);outline-offset:3px;border-radius:4px}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:99px;font:500 15px var(--sans);letter-spacing:.06em;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 30px;border-radius:2px;font:500 13px var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease)}
 .btn:hover{transform:translateY(-1px)}
 .btn-p{background:var(--terra);color:var(--cream)}
 .btn-p:hover{background:var(--terra-d)}
@@ -81,7 +81,7 @@ header.scrolled{border-color:var(--line)}
 .nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--terra);transition:right .35s var(--ease)}
 .nav a:hover{color:var(--ink)}
 .nav a:hover::after{right:0}
-.hbar .btn{min-height:44px;padding:0 22px;font-size:13.5px}
+.hbar .btn{min-height:44px;padding:0 22px;font-size:12px}
 .menu-btn{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;place-items:center;color:var(--ink)}
 .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:16px;height:1.5px;background:currentColor;position:relative;transition:transform .3s var(--ease)}
 .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
@@ -91,22 +91,21 @@ header.open .menu-btn span::before{transform:translateY(5px) rotate(45deg)}
 header.open .menu-btn span::after{transform:translateY(-5px) rotate(-45deg)}
 
 /* Hero */
-.hero{padding-block:clamp(36px,6vw,84px) clamp(64px,8vw,120px)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,6vw,96px);align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100svh - 76px);max-height:940px}
+.hero-copy{align-self:center;padding:clamp(48px,6vw,96px) clamp(32px,5vw,88px) clamp(48px,6vw,96px) max(5vw,calc((100vw - 1240px)/2 + max(5vw,20px)))}
+.hero-pic{position:relative;margin:0;overflow:hidden;background:var(--peach)}
+.hero-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 35%}
+.hero-pic figcaption{position:absolute;left:28px;bottom:24px;font:500 11.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .hero h1{margin-bottom:.35em}
 .hero .lede{max-width:34em}
 .hero-meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:40px;padding-top:26px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}
 .hero-meta b{display:block;font:600 22px var(--serif);color:var(--ink);letter-spacing:0}
-.arch{position:relative;border-radius:999px 999px var(--r) var(--r);overflow:hidden;background:var(--peach)}
-.hero-pic{position:relative;max-width:520px;justify-self:end;width:100%}
-.hero-pic .arch{aspect-ratio:4/5}
-.hero-pic img{width:100%;height:100%;object-fit:cover;object-position:30% 30%}
-.hero-pic::before{content:"";position:absolute;inset:auto -22px -22px auto;width:62%;height:58%;border:1px solid var(--pink);border-radius:var(--r);z-index:-1}
-.stamp{position:absolute;left:-26px;bottom:42px;background:var(--cream);border-radius:16px;padding:16px 20px;box-shadow:0 18px 40px -20px rgba(43,26,20,.35);max-width:240px}
-.stamp p{margin:0;font:italic 500 21px/1.15 var(--serif);color:var(--ink)}
-.stamp small{display:block;margin-top:6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
 
 /* Offerings */
+.statement{text-align:center;padding-block:clamp(80px,11vw,150px)}
+.statement p{font:500 clamp(32px,4.4vw,60px)/1.15 var(--serif);max-width:20em;margin:0 auto 22px;text-wrap:balance}
+.statement em{font-style:italic;color:var(--terra)}
+.statement span{font:500 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
 .offer{background:var(--paper)}
 .offer-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
 .offer-head p{margin:0;color:var(--soft)}
@@ -127,8 +126,8 @@ header.open .menu-btn span::after{transform:translateY(-5px) rotate(-45deg)}
 .levels div+div{padding-left:22px;border-left:1px solid var(--line)}
 .levels span{font:italic 500 15px var(--serif);color:var(--terra)}
 .levels b{display:block;font:600 24px var(--serif);margin-top:2px}
-.taught{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0;padding:0;list-style:none}
-.taught li{font-size:14px;letter-spacing:.04em;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:#fff8}
+.taught{display:flex;flex-wrap:wrap;gap:6px 0;margin:6px 0 0;padding:0;list-style:none;font:italic 500 21px var(--serif);color:var(--terra)}
+.taught li+li::before{content:"·";margin:0 14px;color:var(--pink)}
 
 /* Video frames */
 .vframe{margin:0;position:relative}
@@ -156,7 +155,7 @@ header.open .menu-btn span::after{transform:translateY(-5px) rotate(-45deg)}
 .book .feat{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}
 .book .feat li{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15.5px;color:var(--soft)}
 .book .feat li::before{content:"";width:9px;height:9px;margin-top:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 20%,transparent)}
-.badge{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:7px 14px;border-radius:99px;background:color-mix(in srgb,var(--peach) 60%,#fff);color:var(--terra-d);margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--terra-d);margin-bottom:18px}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .calslot:empty{display:none}
 .calslot:not(:empty)+form{display:none}
@@ -173,7 +172,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--terra);b
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{position:relative;text-transform:none;letter-spacing:.02em;font-size:15px;color:var(--ink)}
 .chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer;transition:all .25s}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;transition:all .25s}
 .chips input:checked+span{background:var(--terra);border-color:var(--terra);color:var(--cream)}
 .chips input:focus-visible+span{outline:2px solid var(--terra);outline-offset:2px}
 .check{display:flex;gap:12px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:15px;color:var(--soft)}
@@ -200,12 +199,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--terra);b
 .ck-list{list-style:none;padding:0;margin:30px 0 0;border-top:1px solid rgba(255,249,239,.14)}
 .ck-list li{display:grid;grid-template-columns:42px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,249,239,.14);font-size:16.5px}
 .ck-list li span{font:italic 500 18px var(--serif);color:var(--orange)}
-.ck-wide{margin:clamp(64px,8vw,110px) 0 0;border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:21/9}
-.ck-wide img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.ck-wide{margin:clamp(64px,8vw,110px) 0 0;border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:16/8}
+.ck-wide img{width:100%;height:100%;object-fit:cover;object-position:50% 32%}
 .ck-wide figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px clamp(20px,4vw,48px) clamp(20px,3vw,36px);background:linear-gradient(transparent,rgba(36,21,15,.82));font:italic 500 clamp(22px,2.6vw,34px)/1.2 var(--serif);color:var(--cream)}
 .cooking .book{background:var(--espresso-2);border-color:rgba(255,249,239,.1)}
 .cooking .book .feat li{color:color-mix(in srgb,var(--cream) 72%,transparent)}
-.cooking .badge{background:rgba(245,140,74,.16);color:var(--peach)}
+.cooking .badge{color:var(--peach)}
 .cooking label,.cooking .lbl{color:color-mix(in srgb,var(--cream) 62%,transparent)}
 .cooking input,.cooking select,.cooking textarea{background:rgba(255,249,239,.06);border-color:rgba(255,249,239,.16);color:var(--cream)}
 .cooking select option{color:var(--ink)}
@@ -223,8 +222,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--terra);b
 /* About */
 .about .grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(40px,7vw,110px);align-items:center}
 .ab-pics{position:relative;padding:0 14% 16% 0}
-.ab-pics .arch{aspect-ratio:3/4.2}
-.ab-pics .arch img{width:100%;height:100%;object-fit:cover;object-position:72% 22%}
+.ab-pics .main{aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;margin:0}
+.ab-pics .main img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .ab-pics .small{position:absolute;right:0;bottom:0;width:46%;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;border:6px solid var(--cream);margin:0}
 .ab-pics .small img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .signature{font:italic 600 clamp(34px,3.4vw,44px) var(--serif);color:var(--terra);margin-top:10px}
@@ -283,8 +282,9 @@ footer .brand .b2{color:#C9603F}
 }
 @media (max-width:900px){
   .hero .wrap,.lessons .grid,.ck-grid,.about .grid,.kind .grid,.ft,.book{grid-template-columns:1fr}
-  .hero-pic{justify-self:center;max-width:460px}
-  .stamp{left:-8px}
+  .hero{grid-template-columns:1fr;min-height:0;max-height:none}
+  .hero-copy{padding:40px max(5vw,20px) 56px}
+  .hero-pic{aspect-ratio:4/5;order:-1;max-height:72svh}
   .offers{grid-template-columns:1fr}
   .lessons .vframe{position:relative;top:0;justify-self:start;max-width:360px}
   .ck-media{max-width:520px}
@@ -299,8 +299,6 @@ footer .brand .b2{color:#C9603F}
   .levels{grid-template-columns:1fr}
   .levels div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
   .levels div{padding:16px 0}
-  .stamp{position:relative;left:auto;bottom:auto;margin:-40px 16px 0;max-width:none}
-  .hero-pic::before{display:none}
   .ck-media .vframe{width:82%}
   .ck-media .ck-photo{width:50%}
 }
@@ -319,7 +317,7 @@ footer .brand .b2{color:#C9603F}
       <li><a href="#kind-words">Kind Words</a></li>
     </ul>
     <a class="btn btn-p" href="#book-lessons">Book a lesson</a>
-    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span></button>
   </div>
 </header>
 
@@ -327,9 +325,8 @@ footer .brand .b2{color:#C9603F}
 
 <!-- HERO -->
 <section class="hero">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow rv">Language Classes &amp; Experiences · St. Petersburg, Florida</p>
+    <div class="hero-copy">
+      <p class="eyebrow rv">Private lessons &amp; experiences · St. Petersburg, FL</p>
       <h1 class="rv d1">Spanish that feels <em>natural</em>, practical &amp; truly yours.</h1>
       <p class="lede rv d2">Personalized one-on-one Spanish lessons and private Mexican cooking experiences — designed to build real confidence through meaningful conversation, not memorized grammar.</p>
       <div class="btns rv d2">
@@ -342,10 +339,16 @@ footer .brand .b2{color:#C9603F}
         <div><b>Private</b>groups from 4 guests</div>
       </div>
     </div>
-    <div class="hero-pic rv d1">
-      <div class="arch"><img src="assets/hero-stpete.jpg" alt="Monserrat at a waterfront café in St. Petersburg, Florida" width="1122" height="1402" fetchpriority="high"></div>
-      <div class="stamp"><p>¡Hola! I’m Monserrat.</p><small>Your Spanish teacher</small></div>
-    </div>
+    <figure class="hero-pic">
+      <img src="assets/hero-stpete.jpg" alt="Monserrat at a waterfront café in St. Petersburg, Florida" width="1122" height="1402" fetchpriority="high">
+    </figure>
+</section>
+
+<!-- STATEMENT -->
+<section class="statement band" aria-label="Teaching philosophy">
+  <div class="wrap">
+    <p class="rv">Spanish should feel <em>natural</em>, practical, fun, and connected to <em>real life</em>.</p>
+    <span class="rv d1">— Monserrat</span>
   </div>
 </section>
 
@@ -498,6 +501,11 @@ footer .brand .b2{color:#C9603F}
     </div>
 
 
+    <figure class="ck-wide rv">
+      <img src="assets/cooking-pots.jpg" alt="Monserrat stirring a large pot over a traditional stove, a red brick wall behind her" loading="lazy" width="1206" height="1188">
+      <figcaption>Cook, taste, talk — and leave speaking a little more Spanish.</figcaption>
+    </figure>
+
     <!-- Calendar 2 -->
     <div class="book" id="book-cooking">
       <div>
@@ -541,7 +549,7 @@ footer .brand .b2{color:#C9603F}
 <section class="about band" id="about" aria-labelledby="about-h">
   <div class="wrap grid">
     <div class="ab-pics rv">
-      <div class="arch"><img src="assets/monserrat-portrait.jpg" alt="Portrait of Monserrat on a sunny balcony" loading="lazy" width="791" height="1600"></div>
+      <figure class="main"><img src="assets/monserrat-portrait.jpg" alt="Portrait of Monserrat on a sunny balcony" loading="lazy" width="671" height="895"></figure>
       <figure class="small"><img src="assets/monserrat-tea.jpg" alt="Monserrat enjoying a cup of tea in the morning sun" loading="lazy" width="1179" height="1524"></figure>
     </div>
     <div>
