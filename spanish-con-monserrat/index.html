@@ -9,7 +9,8 @@
 <meta property="og:description" content="Private Spanish lessons and Mexican cooking experiences in St. Petersburg, Florida.">
 <meta property="og:image" content="assets/hero-stpete.jpg">
 <meta name="theme-color" content="#FFF9EF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B44E36'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='40' fill='%23FFF9EF'%3EM%3C/text%3E%3Cpath d='M46 8l-3 8M53 12l-6 6M57 20l-8 3' stroke='%23F58C4A' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/submark.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -57,7 +58,9 @@ p{margin:0 0 1.05em;max-width:62ch}
 .textlink:hover{border-color:var(--terra)}
 
 /* Brand wordmark */
-.brand{display:inline-flex;flex-direction:column;text-decoration:none;line-height:.86;position:relative;padding-right:22px;color:var(--terra)}
+.brand{display:inline-flex;text-decoration:none}
+.brand img{height:48px;width:auto}
+.brand-lg img{height:auto;width:min(100%,460px)}
 .brand .b1{font:600 19px var(--serif);color:var(--terra)}
 .brand .b1 i{font-style:italic;font-weight:600;color:var(--orange);margin-left:3px}
 .brand .b2{font:700 31px var(--serif);letter-spacing:-.01em}
@@ -290,6 +293,7 @@ footer .brand .b2{color:#C9603F}
 }
 @media (max-width:560px){
   body{font-size:16.5px}
+  .brand img{height:40px}
   .hbar .btn{display:none}
   form{grid-template-columns:1fr}
   .levels{grid-template-columns:1fr}
@@ -307,10 +311,7 @@ footer .brand .b2{color:#C9603F}
 
 <header id="top">
   <div class="wrap hbar">
-    <a class="brand" href="#top" aria-label="Spanish con Monserrat — home">
-      <span class="b1">Spanish <i>con</i></span><span class="b2">Monserrat</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5l-.8 5.2M16 4.5l-3.4 4.6M21.5 10l-5.6 1.8" stroke="#F58C4A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
-    </a>
+    <a class="brand" href="#top"><img src="assets/logo.png" alt="Spanish con Monserrat" width="640" height="167"></a>
     <ul class="nav" id="nav">
       <li><a href="#lessons">Private Lessons</a></li>
       <li><a href="#cooking">Cooking Experience</a></li>
@@ -600,11 +601,7 @@ footer .brand .b2{color:#C9603F}
   <div class="wrap">
     <div class="ft">
       <div>
-        <a class="brand brand-lg" href="#top" aria-label="Spanish con Monserrat — back to top">
-          <span class="b1">Spanish <i>con</i></span><span class="b2">Monserrat</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5l-.8 5.2M16 4.5l-3.4 4.6M21.5 10l-5.6 1.8" stroke="#F58C4A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
-        </a>
-        <div class="tagline">Language Classes &amp; Experiences</div>
+        <a class="brand brand-lg" href="#top"><img src="assets/logo-full.png" alt="Spanish con Monserrat — Language Classes &amp; Experiences" width="1000" height="303" loading="lazy"></a>
       </div>
       <div>
         <h2>¿Hablamos? <em>Let’s talk.</em></h2>
